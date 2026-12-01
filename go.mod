@@ -3,17 +3,17 @@ module github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-trigger
 go 1.27.4
 
 require (
-	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-api v0.0.24-0.20261201153140-7a9e8362cbf5
-	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-app v0.0.29-0.20261111145329-be86d67c6b4f
-	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-batch v0.0.3-0.20261112115457-142b1be61417
+	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-api v0.0.24-0.20261201175850-ddee7bec743e
+	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-app v0.0.29-0.20261201175236-5b83f1602a0b
+	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-batch v0.0.3-0.20261201180124-52bcdf461d59
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/rs/zerolog v1.35.1
 	go.uber.org/fx v1.24.0
 )
 
 require (
-	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common v0.1.99 // indirect
-	github.com/KimMachineGun/automemlimit v1.0.1 // indirect
+	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common v0.2.4 // indirect
+	github.com/KimMachineGun/automemlimit v1.0.2 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
