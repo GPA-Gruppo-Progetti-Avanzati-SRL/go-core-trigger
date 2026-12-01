@@ -18,6 +18,7 @@ func TestProvideTrigger_Wiring(t *testing.T) {
 			fx.NopLogger,
 			fx.Supply(&Config{Token: token}),
 			fx.Supply(declaredTasks(testTasks())),
+			fx.Supply(exposeTools(false)),
 			fx.Provide(func() store.IWorkItemStore { return nil }),
 			fx.Provide(provideTrigger),
 			fx.Populate(&tr),

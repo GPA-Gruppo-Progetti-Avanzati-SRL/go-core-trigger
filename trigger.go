@@ -70,6 +70,7 @@ type workItems interface {
 type Trigger struct {
 	cfg     *Config
 	open    bool              // autenticazione spenta: develop-mode senza token (vedi Register)
+	tools   bool              // rotte esposte anche come tool MCP (WithTools)
 	allowed map[string]string // task attivabili: chiave minuscola -> nome come scritto in config
 	sources map[string]bool   // task con s3:, chiave minuscola
 	items   workItems

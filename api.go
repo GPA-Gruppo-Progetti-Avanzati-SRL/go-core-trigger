@@ -34,10 +34,18 @@ func Register(r *coreapi.Router, t *Trigger) {
 		t.open = true
 		log.Warn().Str("motivo", problem).Msg("trigger: develop-mode senza token, autenticazione spenta")
 	}
-	coreapi.RegisterWithBusiness(r, t, startOperation, start)
-	coreapi.RegisterWithBusiness(r, t, startObjectOperation, startObject)
-	coreapi.RegisterWithBusiness(r, t, getRunOperation, getRun)
-	coreapi.RegisterWithBusiness(r, t, listOperation, list)
+	coreapi.RegisterWithBusiness(r, t, t.operation(startOperation), start)
+	coreapi.RegisterWithBusiness(r, t, t.operation(startObjectOperation), startObject)
+	coreapi.RegisterWithBusiness(r, t, t.operation(getRunOperation), getRun)
+	coreapi.RegisterWithBusiness(r, t, t.operation(listOperation), list)
+}
+
+// operation marca op come tool MCP se l'app l'ha chiesto con WithTools.
+func (t *Trigger) operation(op coreapi.Operation) coreapi.Operation {
+	if t.tools {
+		return coreapi.Tool(op)
+	}
+	return op
 }
 
 // StartBody è il corpo facoltativo di POST /api/v1/trigger/{task}[/{objectId}].

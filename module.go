@@ -24,16 +24,48 @@ type declaredTasks []task.Config
 //
 // Una config non valida fa panic qui. Il token si verifica in Register, che conosce il develop-mode
 // di go-core-api: obbligatorio fuori, facoltativo dentro.
-func Module(cfg *Config, tasks []task.Config, modes ...string) {
+func Module(cfg *Config, tasks []task.Config, opts ...Option) {
 	if err := cfg.Validate(); err != nil {
 		panic(err.Error())
 	}
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
 	core.Module("trigger", func() {
-		core.Supply(cfg, modes...)
-		core.Supply(declaredTasks(tasks), modes...)
-		core.Provide(provideTrigger, modes...)
+		core.Supply(cfg, o.modes...)
+		core.Supply(declaredTasks(tasks), o.modes...)
+		core.Supply(exposeTools(o.tools), o.modes...)
+		core.Provide(provideTrigger, o.modes...)
 	})
 }
+
+// Option configura Module.
+type Option func(*options)
+
+type options struct {
+	modes []string
+	tools bool
+}
+
+// WithModes limita il trigger ai core.Mode indicati. Vuoto = sempre attivo.
+func WithModes(modes ...string) Option {
+	return func(o *options) { o.modes = modes }
+}
+
+// WithTools espone le rotte del trigger anche come tool MCP (coreapi.Tool): avvio di una run, su
+// un task o su un oggetto, stato con long-poll ed elenco dei task. Ha effetto solo se go-core-api
+// ha il blocco `mcp:` in config. È un'opzione e non un default perché avviare un batch da un LLM
+// deve essere una scelta dell'app, anche quando MCP è acceso per altre rotte.
+//
+// Il token resta quello delle rotte: il server MCP di huma inoltra al tool l'header Authorization
+// della richiesta MCP, quindi il client MCP va configurato con `Authorization: Bearer <token>`.
+func WithTools() Option {
+	return func(o *options) { o.tools = true }
+}
+
+// exposeTools è il flag di WithTools nel grafo, con un tipo suo perché un bool non si confonda.
+type exposeTools bool
 
 type params struct {
 	core.In
@@ -43,8 +75,14 @@ type params struct {
 	Feeder  s3.Feeder     `optional:"true"`
 	Outcome OutcomeReader `optional:"true"`
 	Prepare Preparer      `optional:"true"`
+	Tools   exposeTools
 }
 
 func provideTrigger(p params) (*Trigger, error) {
-	return newTrigger(p.Cfg, p.Tasks, p.Items, p.Feeder, p.Outcome, p.Prepare)
+	t, err := newTrigger(p.Cfg, p.Tasks, p.Items, p.Feeder, p.Outcome, p.Prepare)
+	if err != nil {
+		return nil, err
+	}
+	t.tools = bool(p.Tools)
+	return t, nil
 }

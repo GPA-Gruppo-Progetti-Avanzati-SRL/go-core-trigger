@@ -93,6 +93,21 @@ Tutte le rotte vogliono `Authorization: Bearer <token>`.
 Codici d'uscita (gli stessi di `invokeBatch.sh`): `SUCCESS` 0, `ERROR` 1, `NOTHINGTODO` 4,
 `SYSTEMBUSY` 15. Gli errori sono in [ERRORI.md](ERRORI.md).
 
+## MCP
+
+Con `trigger.WithTools()` le quattro rotte sono anche **tool MCP** (`TriggerStart`,
+`TriggerStartObject`, `TriggerGetRun`, `TriggerList`), se go-core-api ha il blocco `mcp:` in config:
+
+```go
+trigger.Module(&svc.Trigger, svc.Batch.TasksConfig, trigger.WithTools())
+```
+
+È un'opzione e non un default: avviare un batch da un LLM deve essere una scelta dell'app, anche
+quando MCP è acceso per altre rotte. Il tool passa dalla rotta, quindi **il token resta quello**: il
+server MCP di huma inoltra al tool l'header `Authorization` della richiesta MCP, e il client MCP si
+configura con `Authorization: Bearer <token>`. Senza token il tool risponde con l'errore 401 della
+rotta. I modes si passano con `trigger.WithModes(...)`.
+
 ## Configurazione
 
 ```yaml
