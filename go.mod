@@ -1,6 +1,6 @@
 module github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-trigger
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/go-core-api v0.0.24-0.20261201175850-ddee7bec743e
